@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.winter.mapper.UserInfoMapper">
+
+
+
+    <insert id="insertUser" parameterType="com.winter.mapperVO.UserInfo" >
+        INSERT INTO DOKIT.USER_INFO (
+            ID,
+            NAME,
+            ORGNAME,
+            USERACCOUNTS
+        )
+        VALUES
+            (#{id}, #{name},#{orgname}, #{useraccounts})
+    </insert>
+
+
+
+
+    <delete id="deleteAllUsers" >
+        DELETE FROM DOKIT.USER_INFO
+
+    </delete>
+</mapper>

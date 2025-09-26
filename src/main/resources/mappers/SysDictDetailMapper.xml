@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.winter.mapper.SysDictDetailMapper">
+
+    <!-- 插入字典详情 -->
+    <insert id="insertSysDictDetail" parameterType="com.winter.mapperVO.SysDictDetail" useGeneratedKeys="true"
+            keyProperty="detailId">
+        INSERT INTO DOKIT.SYS_DICT_DETAIL (
+        DICT_ID,
+        LABEL,
+        VALUE,
+        DICT_SORT,
+        CREATE_BY,
+        UPDATE_BY,
+        CREATE_TIME,
+        UPDATE_TIME,
+        ENABLED
+        ) VALUES (
+        #{dictId},
+        #{label},
+        #{value},
+        #{dictSort},
+        #{createBy},
+        #{updateBy},
+        #{createTime},
+        #{updateTime},
+        #{enabled}
+        )
+    </insert>
+
+    <!-- 根据 字典ID 查询字典详情 -->
+    <select id="selectSysDictDetailByDictId" parameterType="map" resultType="com.winter.mapperVO.SysDictDetail">
+        SELECT
+        DETAIL_ID AS detailId,
+        DICT_ID AS dictId,
+        LABEL AS label,
+        VALUE AS value,
+        DICT_SORT AS dictSort,
+        CREATE_BY AS createBy,
+        UPDATE_BY AS updateBy,
+        CREATE_TIME AS createTime,
+        UPDATE_TIME AS updateTime,
+        ENABLED AS enabled
+        FROM DOKIT.SYS_DICT_DETAIL
+        <where>
+            <if test="dictId != null and dictId != ''">
+                AND DICT_ID = #{dictId}
+            </if>
+<!--            <if test="enabled != null and enabled != ''">-->
+<!--                AND ENABLED = #{enabled}-->
+<!--            </if>-->
+        </where>
+    </select>
+
+    <!-- 更新字典详情 -->
+    <update id="updateSysDictDetail" parameterType="com.winter.mapperVO.SysDictDetail">
+        UPDATE DOKIT.SYS_DICT_DETAIL
+        <set>
+            <if test="dictId != null">
+                DICT_ID = #{dictId},
+            </if>
+            <if test="label != null and label != ''">
+                LABEL = #{label},
+            </if>
+            <if test="value != null and value != ''">
+                VALUE = #{value},
+            </if>
+            <if test="dictSort != null">
+                DICT_SORT = #{dictSort},
+            </if>
+            <if test="createBy != null and createBy != ''">
+                CREATE_BY = #{createBy},
+            </if>
+            <if test="updateBy != null and updateBy != ''">
+                UPDATE_BY = #{updateBy},
+            </if>
+            <if test="createTime != null">
+                CREATE_TIME = #{createTime},
+            </if>
+            <if test="updateTime != null">
+                UPDATE_TIME = #{updateTime},
+            </if>
+            <if test="enabled != null">
+                ENABLED = #{enabled},
+            </if>
+        </set>
+        WHERE DETAIL_ID = #{detailId}
+    </update>
+
+    <!-- 删除字典详情 -->
+    <delete id="deleteSysDictDetailById" parameterType="list">
+        DELETE FROM DOKIT.SYS_DICT_DETAIL WHERE DETAIL_ID in
+        <foreach item="detailId" collection="detailIds" open="(" separator="," close=")">
+            #{detailId}
+        </foreach>
+    </delete>
+
+
+    <!-- 删除字典详情 -->
+    <delete id="deleteSysDictDetailByDictId" parameterType="list">
+        DELETE FROM DOKIT.SYS_DICT_DETAIL WHERE DICT_ID in
+        <foreach item="dictId" collection="dictIds" open="(" separator="," close=")">
+            #{dictId}
+        </foreach>
+    </delete>
+</mapper>

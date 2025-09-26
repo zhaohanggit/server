@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.winter.mapper.TaskAutoGenMapper">
+    <resultMap id="BaseResultMap" type="com.winter.mapperVO.TaskAutoGen">
+        <id column="TASKID"   property="taskId"/>
+        <result column="ISORNOT"  property="isOrNot"/>
+        <result column="GENDATE"  property="genDate"/>
+    </resultMap>
+
+    <!-- 新增 -->
+    <insert id="insert" parameterType="com.winter.mapperVO.TaskAutoGen">
+        INSERT INTO "DOKIT"."TASK_AUTO_GEN" (TASKID, ISORNOT, GENDATE)
+        VALUES (#{taskId}, #{isOrNot}, #{genDate})
+    </insert>
+
+    <!-- 删除 -->
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        DELETE FROM "DOKIT"."TASK_AUTO_GEN" WHERE TASKID = #{taskId}
+    </delete>
+
+    <!-- 修改 -->
+    <update id="updateByCondition" parameterType="com.winter.mapperVO.TaskAutoGen">
+        UPDATE "DOKIT"."TASK_AUTO_GEN"
+        SET ISORNOT = #{isOrNot},
+        GENDATE = #{genDate}
+        WHERE TASKID = #{taskId}
+    </update>
+
+    <!-- 查询开关为Y的 -->
+    <select id="selectByCondition" parameterType="com.winter.mapperVO.TaskAutoGen" resultType="com.winter.mapperVO.TaskAutoGen" >
+        SELECT TASKID as taskId, ISORNOT as isOrNot, GENDATE as genDate, TASK_START_TIME as taskStartTime,TASK_END_TIME as taskEndTime
+        FROM "DOKIT"."TASK_AUTO_GEN"
+        <where>
+            <if test="isOrNot != null and isOrNot != ''">
+                AND ISORNOT = #{isOrNot}
+            </if>
+            <if test="taskId != null">
+                AND TASKID = #{taskId}
+            </if>
+
+        </where>
+    </select>
+
+    <!-- 查询开关为Y的 -->
+    <select id="selectByTaskId" parameterType="String" resultType="com.winter.mapperVO.TaskAutoGen">
+        SELECT TASKID as taskId, ISORNOT as isOrNot, GENDATE as genDate,TASK_START_TIME as taskStartTime,TASK_END_TIME as taskEndTime
+        FROM "DOKIT"."TASK_AUTO_GEN"
+        <where>
+
+            <if test="TASKID != null">
+                AND TASKID = #{taskId}
+            </if>
+
+        </where>
+    </select>
+
+
+
+</mapper>

@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.winter.mapper.RoleQueryMapper">
+
+    <!-- 查询角色信息 -->
+    <select id="getRolesByNameAndCreateTime" parameterType="map" resultType="com.winter.mapperVO.RoleQuery">
+        SELECT
+            r.role_id AS roleId,
+            r.name,
+            r.level,
+            r.description,
+            r.data_scope AS dataScope,
+            r.create_by AS createBy,
+            r.update_by AS updateBy,
+            r.create_time AS createTime,
+            r.update_time AS updateTime,
+            r.enabled,
+            r.menu
+        FROM dokit.sys_role r
+        <where>
+            <if test="name != null and name != ''">
+                AND r.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="startTime != null and endTime != null">
+                AND r.create_time BETWEEN #{startTime} AND #{endTime}
+            </if>
+            <if test="enabled != null">
+                AND r.ENABLED = #{enabled}
+            </if>
+        </where>
+    </select>
+
+    <!-- 查询角色对应的用户 -->
+    <select id="getUsersByRoleId" parameterType="long" resultType="com.winter.mapperVO.UserQuery">
+        SELECT
+        u.user_id AS userId,
+        u.dept_id AS deptId,
+        u.username,
+        u.nick_name AS nickName,
+        u.gender,
+        u.phone,
+        u.email,
+        u.avatar_name AS avatarName,
+        u.avatar_path AS avatarPath,
+        u.password,
+        u.is_admin AS isAdmin,
+        u.enabled,
+        u.create_by AS createBy,
+        u.update_by AS updateBy,
+        u.pwd_reset_time AS pwdResetTime,
+        u.create_time AS createTime,
+        u.update_time AS updateTime
+        FROM dokit.sys_user u
+        JOIN dokit.sys_users_roles ur ON u.user_id = ur.user_id
+        WHERE ur.role_id = #{roleId}
+    </select>
+    <!-- 新增角色 -->
+    <insert id="insertRole" parameterType="com.winter.mapperVO.RoleQuery" useGeneratedKeys="true" keyProperty="roleId">
+        INSERT INTO dokit.sys_role (
+            name,
+            description,
+            data_scope,
+            create_by,
+            update_by,
+            create_time,
+            update_time,
+            enabled,
+            menu
+        ) VALUES (
+<!--            #{name},-->
+<!--            #{description},-->
+<!--            #{dataScope},-->
+<!--            #{createBy},-->
+<!--            #{updateBy},-->
+<!--            #{createTime},-->
+<!--            #{updateTime},-->
+<!--            #{enabled},-->
+<!--            #{menu}-->
+        #{role.name},
+        #{role.description},
+        #{role.dataScope},
+        #{role.createBy},
+        #{role.updateBy},
+        #{role.createTime},
+        #{role.updateTime},
+        #{role.enabled},
+        #{role.menu}
+        )
+    </insert>
+
+
+    <!-- 根据角色 ID 修改角色信息 -->
+    <update id="updateRoleById" parameterType="com.winter.mapperVO.RoleQuery">
+        UPDATE dokit.sys_role
+        SET
+        name = #{role.name},
+        description = #{role.description},
+        data_scope = #{role.dataScope},
+        update_by = #{role.updateBy},
+        update_time = #{role.updateTime},
+        enabled = #{role.enabled},
+        menu = #{role.menu}
+        WHERE role_id = #{role.roleId}
+    </update>
+
+
+
+    <select id="queryRoleByNameOrId" parameterType="map" resultType="com.winter.mapperVO.RoleQuery">
+        SELECT * FROM dokit.sys_role
+        <where>
+            <choose>
+                <when test="roleId != null">
+                    AND role_id = #{roleId}
+                </when>
+                <when test="name != null and name != ''">
+                    AND name = #{name}
+                </when>
+                <!-- 如果没有提供 ID 或名称，则不添加任何条件 -->
+            </choose>
+        </where>
+    </select>
+
+    <!-- 根据角色 ID 列表查询是否存在关联 -->
+    <select id="selectRoleIdsWithUserAssociations" parameterType="list" resultType="long">
+        SELECT DISTINCT role_id
+        FROM dokit.sys_users_roles
+        WHERE role_id IN
+        <foreach item="roleId" collection="roleIds" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+    </select>
+    <!-- 根据角色 ID 列表查询是否存在关联 -->
+    <select id="selectRoleIdsByUserId" parameterType="list" resultType="long">
+        SELECT DISTINCT role_id
+        FROM dokit.sys_users_roles
+        WHERE user_id = #{userId}
+
+    </select>
+
+    <!-- 根据角色 ID 数组删除角色信息 -->
+    <delete id="deleteRolesByIds" parameterType="list">
+        DELETE FROM dokit.sys_role
+        WHERE role_id IN
+        <foreach item="roleId" collection="roleIds" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+    </delete>
+
+
+    <!-- 查询角色信息 -->
+    <select id="getRolesByUserId" parameterType="Long" resultType="com.winter.mapperVO.RoleQuery">
+        SELECT
+        r.role_id AS roleId,
+        r.name,
+        r.level,
+        r.description,
+        r.data_scope AS dataScope,
+        r.create_by AS createBy,
+        r.update_by AS updateBy,
+        r.create_time AS createTime,
+        r.update_time AS updateTime,
+        r.enabled,
+        r.menu
+        FROM dokit.sys_role r
+        JOIN sys_users_roles ur ON ur.ROLE_ID = r.ROLE_ID
+        <where>
+            <if test="userId != null and userId != ''">
+                AND ur.USER_ID = #{userId}
+            </if>
+
+        </where>
+    </select>
+</mapper>

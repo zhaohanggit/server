@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.winter.mapper.SysLogMapper">
+    <!-- 定义 resultMap -->
+<!--    <resultMap id="SysLogResultMap" type="com.winter.mapperVO.SysLog">-->
+<!--        <id property="logId" column="LOG_ID" />-->
+<!--        <result property="description" column="DESCRIPTION" />-->
+<!--        <result property="logType" column="LOG_TYPE" />-->
+<!--        <result property="method" column="METHOD" />-->
+<!--        <result property="params" column="PARAMS" />-->
+<!--        <result property="requestIp" column="REQUEST_IP" />-->
+<!--        <result property="time" column="TIME" />-->
+<!--        <result property="userName" column="USERNAME" />-->
+<!--        <result property="address" column="ADDRESS" />-->
+<!--        <result property="browser" column="BROWSER" />-->
+<!--        <result property="exceptionDetail" column="EXCEPTION_DETAIL" />-->
+<!--        <result property="createTime" column="CREATE_TIME" />-->
+<!--    </resultMap>-->
+    <!-- 插入系统日志 -->
+    <insert id="insertSysLog" parameterType="com.winter.mapperVO.SysLog">
+        INSERT INTO dokit.sys_log (
+            description, log_type, method, params, request_ip, time, username, address, browser, exception_detail, create_time
+        ) VALUES (
+            #{description}, #{logType}, #{method}, #{params}, #{requestIp}, #{time}, #{userName}, #{address}, #{browser}, #{exceptionDetail}, #{createTime}
+        )
+    </insert>
+
+
+    <!-- 查询系统日志 -->
+    <select id="queryLogs" parameterType="map" resultType="com.winter.mapperVO.SysLog">
+        SELECT
+        LOG_ID                   AS logId,
+        DESCRIPTION              AS description,
+        LOG_TYPE                 AS logType,
+        METHOD                   AS method,
+        PARAMS                   AS params,
+        REQUEST_IP               AS requestIp,
+        TIME                     AS time,
+        USERNAME                 AS userName,
+        ADDRESS                  AS address,
+        BROWSER                  AS browser,
+        EXCEPTION_DETAIL         AS exceptionDetail,
+        CREATE_TIME              AS createTime
+        FROM dokit.sys_log
+        <where>
+            <if test="userName != null and userName != ''">
+                AND USERNAME = #{userName}
+            </if>
+            <if test="description != null and description != ''">
+                AND DESCRIPTION LIKE CONCAT('%', #{description}, '%')
+            </if>
+            <if test="startTime != null and endTime != null">
+                AND CREATE_TIME BETWEEN #{startTime} AND #{endTime}
+            </if>
+        </where>
+    </select>
+</mapper>

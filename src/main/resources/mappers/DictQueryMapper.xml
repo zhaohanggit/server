@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.winter.mapper.DictQueryMapper">
+
+    <!-- 插入字典信息 -->
+    <insert id="insertSysDict" parameterType="com.winter.mapperVO.SysDict" useGeneratedKeys="true" keyProperty="dictId">
+        INSERT INTO DOKIT.SYS_DICT (
+        NAME,
+        DESCRIPTION,
+        CREATE_BY,
+        UPDATE_BY,
+        CREATE_TIME,
+        UPDATE_TIME,
+        ENG_NAME
+        ) VALUES (
+        #{name},
+        #{description},
+        #{createBy},
+        #{updateBy},
+        to_char(#{createTime},'yyyy-MM-dd'),
+        to_char(#{updateTime},'yyyy-MM-dd'),
+        #{engName}
+        )
+    </insert>
+
+
+    <!-- 批量删除字典信息 -->
+    <delete id="deleteSysDictById" parameterType="list">
+        DELETE FROM DOKIT.SYS_DICT
+        WHERE DICT_ID IN
+        <foreach item="dictId" collection="dictIds" open="(" separator="," close=")">
+            #{dictId}
+        </foreach>
+    </delete>
+    <!-- 更新字典信息 -->
+    <update id="updateSysDict" parameterType="com.winter.mapperVO.SysDict">
+        UPDATE DOKIT.SYS_DICT
+        <set>
+            <if test="name != null and name != ''">
+                NAME = #{name},
+            </if>
+            <if test="description != null and description != ''">
+                DESCRIPTION = #{description},
+            </if>
+            <if test="createBy != null and createBy != ''">
+                CREATE_BY = #{createBy},
+            </if>
+            <if test="updateBy != null and updateBy != ''">
+                UPDATE_BY = #{updateBy},
+            </if>
+            <if test="createTime != null">
+                CREATE_TIME = #{createTime},
+            </if>
+            <if test="updateTime != null">
+                UPDATE_TIME = #{updateTime},
+            </if>
+            <if test="engName != null">
+                ENG_NAME = #{engName},
+            </if>
+        </set>
+        WHERE DICT_ID = #{dictId}
+    </update>
+
+    <!-- 根据 NAME 和 CREATE_TIME 动态查询字典信息 -->
+    <select id="getSysDictByNameAndCreateTime" parameterType="String" resultType="com.winter.mapperVO.SysDict">
+        SELECT
+        DICT_ID AS dictId,
+        NAME AS name,
+        DESCRIPTION AS description,
+        CREATE_BY AS createBy,
+        UPDATE_BY AS updateBy,
+        CREATE_TIME AS createTime,
+        UPDATE_TIME AS updateTime,
+        ENG_NAME AS engName
+        FROM DOKIT.SYS_DICT
+        <where>
+            <if test="name != null and name != ''">
+                AND NAME LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="startTime != null and endTime != null">
+                AND CREATE_TIME BETWEEN #{startTime} AND #{endTime}
+            </if>
+        </where>
+
+    </select>
+
+</mapper>

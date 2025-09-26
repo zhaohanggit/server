@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.winter.mapper.FileMinioMapper">
+
+    <!-- 查询所有文件 -->
+    <select id="getAllFiles" resultType="com.winter.pojo.FileMinio">
+        SELECT * FROM DOKIT.FILE_MINIO
+    </select>
+
+    <!-- 动态查询 -->
+    <select id="getFileListByCondition" parameterType="String" resultType="com.winter.pojo.FileMinio">
+        SELECT FILETYPE, FILENAME, FILEURL, TASKID, CREATE_TIME as CREATETIME
+        FROM DOKIT.FILE_MINIO
+        <where>
+            <if test="fileType != null">
+                AND FILETYPE = #{fileType}
+            </if>
+            <if test="fileName != null and fileName != ''">
+                AND FILENAME LIKE CONCAT('%', #{fileName}, '%')
+            </if>
+
+            <if test="taskId != null and taskId != ''">
+                AND TASKID = #{taskId}
+            </if>
+            <if test="startTime != null and endTime != null">
+                AND CREATE_TIME BETWEEN #{startTime} AND #{endTime}
+            </if>
+
+        </where>
+    </select>
+    <!-- 动态查询 -->
+    <select id="getNewMonthFileListByCondition" parameterType="String" resultType="com.winter.pojo.FileMinio">
+        SELECT FILETYPE, FILENAME, FILEURL, TASKID, CREATE_TIME as CREATETIME
+        FROM DOKIT.FILE_MINIO
+        <where>
+            <if test="taskId != null and taskId != ''">
+                AND TASKID = #{taskId}
+            </if>
+            And FILETYPE='1'
+        </where>
+        order by CREATE_TIME desc limit 1
+    </select>
+    <select id="getNewTaskFileListByCondition" parameterType="String" resultType="com.winter.pojo.FileMinio">
+        SELECT FILETYPE, FILENAME, FILEURL, TASKID, CREATE_TIME as CREATETIME
+        FROM DOKIT.FILE_MINIO
+        <where>
+            <if test="taskId != null and taskId != ''">
+                AND TASKID = #{taskId}
+            </if>
+            And FILETYPE='2'
+        </where>
+        order by CREATE_TIME desc limit 1
+    </select>
+    <!-- 根据任务ID查询文件 -->
+    <select id="getFileByTaskId" parameterType="String" resultType="com.winter.pojo.FileMinio">
+        SELECT * FROM DOKIT.FILE_MINIO WHERE TASKID = #{taskId}
+    </select>
+
+    <!-- 插入新文件 -->
+    <insert id="insertFile" parameterType="com.winter.pojo.FileMinio">
+        INSERT INTO DOKIT.FILE_MINIO (FILETYPE, FILENAME, FILEURL, TASKID, CREATE_TIME)
+        VALUES (#{fileType}, #{fileName}, #{fileUrl}, #{taskId}, #{createTime})
+    </insert>
+
+    <!-- 更新文件信息 -->
+    <update id="updateFile" parameterType="com.winter.pojo.FileMinio">
+        UPDATE DOKIT.FILE_MINIO
+        SET FILETYPE = #{fileType}, FILENAME = #{fileName}, FILEURL = #{fileUrl}, CREATE_TIME = #{createTime}
+        WHERE TASKID = #{taskId}
+    </update>
+
+    <!-- 删除文件 -->
+    <delete id="deleteFile" parameterType="String">
+        DELETE FROM DOKIT.FILE_MINIO WHERE FILENAME = #{fileName}
+    </delete>
+
+</mapper>

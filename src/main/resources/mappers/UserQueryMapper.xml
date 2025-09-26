@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.winter.mapper.UserQueryMapper">
+
+    <select id="queryUsersByRolesId" parameterType="java.util.List" resultType="int">
+        SELECT
+            u.USER_ID AS userId,
+            u.DEPT_ID AS deptId,
+            u.USERNAME AS userName,
+            u.NICK_NAME AS nickName,
+            u.GENDER AS gender,
+            u.PHONE AS phone,
+            u.EMAIL AS email,
+            u.AVATAR_NAME AS avatarName,
+            u.AVATAR_PATH AS avatarPath,
+            u.PASSWORD AS password,
+            u.IS_ADMIN AS isAdmin,
+            u.ENABLED AS enabled,
+            u.CREATE_BY AS createBy,
+            u.UPDATE_BY AS updateBy,
+            u.PWD_RESET_TIME AS pwdResetTime,
+            u.CREATE_TIME AS createTime,
+            u.UPDATE_TIME AS updateTime
+        FROM dokit.sys_user u
+        JOIN sys_users_roles r ON u.user_id = r.user_id
+        WHERE r.role_id IN
+        <foreach item="roleId" collection="roleIds" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+    </select>
+
+    <!-- 分页查询用户信息，动态根据用户名和创建时间范围 -->
+    <select id="getUsersByNameAndCreateTime" parameterType="map" resultType="com.winter.mapperVO.UserQuery">
+        SELECT
+            USER_ID AS userId,
+            DEPT_ID AS deptId,
+            USERNAME AS userName,
+            NICK_NAME AS nickName,
+            GENDER AS gender,
+            PHONE AS phone,
+            EMAIL AS email,
+            AVATAR_NAME AS avatarName,
+            AVATAR_PATH AS avatarPath,
+            PASSWORD AS password,
+            IS_ADMIN AS isAdmin,
+            ENABLED AS enabled,
+            CREATE_BY AS createBy,
+            UPDATE_BY AS updateBy,
+            PWD_RESET_TIME AS pwdResetTime,
+            CREATE_TIME AS createTime,
+            UPDATE_TIME AS updateTime
+        FROM dokit.sys_user
+        <where>
+            <if test="userName != null and userName != ''">
+                AND userName LIKE CONCAT('%', #{userName}, '%')
+            </if>
+            <if test="startTime != null and endTime != null">
+                AND CREATE_TIME BETWEEN #{startTime} AND #{endTime}
+            </if>
+            <if test="enabled != null ">
+                AND ENABLED = #{enabled}
+            </if>
+        </where>
+    </select>
+
+    <select id="getUsersByNameOrId" parameterType="map" resultType="com.winter.mapperVO.UserQuery">
+        SELECT
+            USER_ID AS userId,
+            DEPT_ID AS deptId,
+            USERNAME AS userName,
+            NICK_NAME AS nickName,
+            GENDER AS gender,
+            PHONE AS phone,
+            EMAIL AS email,
+            AVATAR_NAME AS avatarName,
+            AVATAR_PATH AS avatarPath,
+            PASSWORD AS password,
+            IS_ADMIN AS isAdmin,
+            ENABLED AS enabled,
+            CREATE_BY AS createBy,
+            UPDATE_BY AS updateBy,
+            PWD_RESET_TIME AS pwdResetTime,
+            CREATE_TIME AS createTime,
+            UPDATE_TIME AS updateTime
+        FROM dokit.sys_user
+        <where>
+            <if test="userName != null and userName != ''">
+                AND userName = #{userName}
+            </if>
+            <if test="userId != null and userId != ''">
+                AND user_id = #{userId}
+            </if>
+        </where>
+    </select>
+
+
+    <!-- 插入用户信息 -->
+    <insert id="insertUser" parameterType="com.winter.mapperVO.UserQuery" useGeneratedKeys="true" keyProperty="userId">
+        INSERT INTO dokit.sys_user(
+        dept_id,
+        username,
+        nick_name,
+        gender,
+        phone,
+        email,
+        avatar_name,
+        avatar_path,
+        password,
+        is_admin,
+        enabled,
+        create_by,
+        update_by,
+        pwd_reset_time,
+        create_time,
+        update_time
+        ) VALUES (
+        #{user.deptId},
+        #{user.userName},
+        #{user.nickName},
+        #{user.gender},
+        #{user.phone},
+        #{user.email},
+        #{user.avatarName},
+        #{user.avatarPath},
+        #{user.password},
+        #{user.isAdmin},
+        #{user.enabled},
+        #{user.createBy},
+        #{user.updateBy},
+        #{user.pwdResetTime},
+        #{user.createTime},
+        #{user.updateTime}
+        )
+    </insert>
+
+
+    <!-- 根据用户 ID 更新用户信息 -->
+    <update id="updateUserById" parameterType="com.winter.mapperVO.UserQuery">
+        UPDATE dokit.sys_user
+        SET
+        dept_id = #{user.deptId},
+        username = #{user.userName},
+        nick_name = #{user.nickName},
+        gender = #{user.gender},
+        phone = #{user.phone},
+        email = #{user.email},
+        avatar_name = #{user.avatarName},
+        avatar_path = #{user.avatarPath},
+        password = #{user.password},
+        is_admin = #{user.isAdmin},
+        enabled = #{user.enabled},
+        create_by = #{user.createBy},
+        update_by = #{user.updateBy},
+        pwd_reset_time = #{user.pwdResetTime},
+        create_time = #{user.createTime},
+        update_time = #{user.updateTime}
+        WHERE user_id = #{user.userId}
+    </update>
+
+
+    <!-- 根据用户 ID 删除用户角色关联 -->
+    <delete id="deleteUserRolesByUserId" parameterType="long">
+        DELETE FROM dokit.sys_users_roles
+        WHERE user_id = #{userId}
+    </delete>
+    <!-- 根据用户ID数组删除用户 -->
+    <delete id="deleteUserByIds" parameterType="list">
+        DELETE FROM dokit.sys_user
+        WHERE USER_ID IN
+        <foreach item="userId" collection="userIds" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteUserAndRolesByUserIds" parameterType="list">
+        DELETE FROM dokit.sys_users_roles
+        WHERE USER_ID IN
+        <foreach item="userId" collection="userIds" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+    </delete>
+    <!-- 插入用户角色关联 -->
+    <insert id="insertUserRole" parameterType="map">
+        INSERT INTO dokit.sys_users_roles (user_id, role_id)
+        VALUES (#{userId}, #{roleId})
+    </insert>
+
+    <!-- 批量插入用户角色关联 -->
+    <insert id="insertUserRoles" parameterType="map">
+        INSERT INTO dokit.sys_users_roles (user_id, role_id)
+        VALUES
+        <foreach item="roleId" collection="roleIds" index="index" separator=",">
+            (#{userId}, #{roleId})
+        </foreach>
+    </insert>
+</mapper>

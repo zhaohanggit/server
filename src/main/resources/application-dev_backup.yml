@@ -1,0 +1,100 @@
+server:
+  version: 1.11.0
+  port: 7090   #9002
+  # 允许的最大请求头 8KB
+  max-http-header-size: 8192
+
+
+spring:
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+  servlet:
+    # 文件上传大小限制，限制请求体body大小
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+  mvc:
+    servlet:
+      load-on-startup: 1
+    #找不到页面直接抛出异常
+    throw-exception-if-no-handler-found: true
+    #不要为我们工程中的资源文件建立映射
+    #resources:
+    #add-mappings: false
+  datasource:
+    druid:
+      db-type: com.alibaba.druid.pool.DruidDataSource
+      url: jdbc:dm://localhost:5236/dokit
+      driver-class-name: dm.jdbc.driver.DmDriver
+      username: SYSDBA
+      password: SYSDBA001
+#      url: jdbc:dm://192.168.0.55:5236/dokit
+#      driver-class-name: dm.jdbc.driver.DmDriver
+#      username: SYSDBA
+#      password: SYSDBA001
+      # 初始化配置
+      initial-size: 5
+      # 最小连接数
+      min-idle: 10
+      # 最大连接数
+      max-active: 20
+      # 获取连接超时时间
+      max-wait: 5000
+      # 连接有效性检测时间
+      time-between-eviction-runs-millis: 60000
+      # 连接在池中最小生存的时间
+      min-evictable-idle-time-millis: 300000
+      # 连接在池中最大生存的时间
+      max-evictable-idle-time-millis: 900000
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+
+log:
+  level:
+    root: info
+    my: debug
+  file: logs
+  maxsize: 2MB
+
+docservice:
+  # 文档转换服务地址
+  url: http://43.135.160.199:8001/
+  ignoreSSLCertificate: true
+  lossyEdit: epub, fb2, html, odt, ott, rtf, txt, csv, ods, ots, odp, otp
+  security:
+    enable: true
+    key: DO2z9oopirgOJsMBkCacx2TflPTAmRRl
+    header:
+  # 回调地址，这个回调地址是当前项目部署后的接口地址
+  callback: http://43.135.160.199:7090/api/callback
+
+minio:
+  endpoint: http://43.135.160.199:10001
+  access-key: minio
+  secret-key: QWEasd123
+  bucket-name: winter
+  file-url: http://43.135.160.199:6080/minio
+mybatis:
+  type-aliases-package: com.winter.mapperVO
+  mapper-locations: classpath:mappers/*.xml
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+
+pagehelper:
+  helper-dialect: dm
+  reasonable: true  # 页码超出范围时自动修正
+  support-methods-arguments: true  # 支持接口参数分页
+logging:
+  file:
+    path: /var/log/app
+    name: application.log
+
+model:
+  model_url : http://127.0.0.1:5000/model
+
+
+monthreport:
+  monthreport_url : http://127.0.0.1:5000/month_report

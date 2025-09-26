@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, minimal-ui"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>ONLYOFFICE</title>
+    <style>
+      html {
+          height: 100%;
+          width: 100%;
+      }
+
+      body {
+          background: #fff;
+          color: #333;
+          font-family: Arial, Tahoma,sans-serif;
+          font-size: 12px;
+          font-weight: normal;
+          height: 100%;
+          margin: 0;
+          overflow-y: hidden;
+          padding: 0;
+          text-decoration: none;
+      }
+
+      .form {
+          height: 100%;
+      }
+
+      div {
+          margin: 0;
+          padding: 0;
+      }
+    </style>
+    <script
+      type="text/javascript"
+      src="http://localhost:9000/web-apps/apps/api/documents/api.js"
+    ></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+  </head>
+  <body>
+    <div class="form">
+      <div id="editor"></div>
+    </div>
+  </body>
+</html>
+<script>
+  let docEditor;
+  let config;
+
+  function innerAlert(message, inEditor) {
+    if (console && console.log) {
+      console.log(message);
+    }
+    if (inEditor && docEditor) {
+      docEditor.showMessage(message);
+    }
+  }
+
+  // 编辑器准备就绪
+  function onAppReady() {
+    innerAlert("Document editor ready");
+  }
+
+  // 修改文档时调用的函数。使用以下参数调用它：{"data": true} --适用于当前用户正在编辑文档时
+  var onDocumentStateChange = function (event) {
+    var title = document.title.replace(/\*$/g, "");
+    document.title = title + (event.data ? "*" : "");
+  };
+
+  // an error or some other specific event occurs
+  function onError(event) {
+    if (event) innerAlert(event.data);
+  }
+
+  // 显示 错误 后调用的函数，当使用旧的 document.key 值打开文档进行编辑时，该值用于编辑以前的文档版本并成功保存。调用此事件时，必须使用新的 document.key 重新初始化编辑器
+  function onOutdatedVersion(event) {
+    location.reload(true);
+  }
+
+  // 通过 meta 命令更改文档的元信息时调用的函数。
+  // 文档的名称在 data.title 参数中发送。收藏 图标高亮状态在 data.favorite 参数中发送。
+  // 当用户点击 收藏 图标时，调用 setFavorite 方法更新收藏图标高亮状态信息如果未声明该方法，则收藏图标不会更改。
+  function onMetaChange(event) {
+    if (event.data.favorite !== undefined) {
+      var favorite = !!event.data.favorite;
+      var title = document.title.replace(/^\☆/g, "");
+      document.title = (favorite ? "☆" : "") + title;
+      docEditor.setFavorite(favorite);
+    }
+    innerAlert("onMetaChange: " + JSON.stringify(event.data));
+  }
+
+  function initEvent() {
+    config.events = {
+      // 应用程序被加载到浏览器中
+      onAppReady: onAppReady,
+      // 文档被加载到文档编辑器中
+      onDocumentReady: () => {},
+      // 修改文档时调用的函数。使用以下参数调用它：{"data": true} --适用于当前用户正在编辑文档时
+      onDocumentStateChange,
+      // 发生错误或其他特定事件时调用的函数。错误消息在 data 参数中发送
+      onError,
+      // 显示 错误 后调用的函数，当使用旧的 document.key 值打开文档进行编辑时，该值用于编辑以前的文档版本并成功保存。调用此事件时，必须使用新的 document.key 重新初始化编辑器
+      onOutdatedVersion,
+      // 通过 meta 命令更改文档的元信息时调用的函数。
+      onMetaChange,
+    };
+  }
+
+  async function init() {
+    const res = await axios({
+      url: "http://localhost:9002/api/config",
+      method: "get",
+      params: {
+        // 以下文件地址改成自己的minio上传的文件地址，请注意文件的Content-Type 必须是application/octet-stream
+        fileUrl:
+          // "http://10.10.18.54:10001/winter/0e2996cb-1eba-4595-80c6-9a183761aa72.docx",
+          "http://10.10.18.54:10001/winter/1f9e7a04-6283-4df2-be66-ef838f6eefb9.xlsx",
+          // "http://10.10.18.54:10001/winter/7d42ea4d-5362-4d3d-a95b-0e734bc37ad5.pptx",
+          // "http://10.10.18.54:10001/winter/fa10ed40-13a7-4092-8ecd-7ee1c0b7c7f9.pdf",
+        mode: "EDIT",
+      },
+    });
+    config = res.data.data;
+    console.log(config);
+    initEvent();
+    docEditor = new DocsAPI.DocEditor("editor", config);
+  }
+  init();
+</script>
